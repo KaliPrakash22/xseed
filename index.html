@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SUSTAINOVATE – Trial of Ma’at</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* ===== GLOWING SCALES ===== */
+
+.scales{
+position:absolute;
+width:500px;
+height:500px;
+border-radius:50%;
+border:2px solid rgba(255,255,255,0.2);
+animation:glow 3s infinite alternate;
+}
+
+.scales::before{
+content:"⚖";
+font-size:120px;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+opacity:0.2;
+}
+
+@keyframes glow{
+from{box-shadow:0 0 20px #2ecc71;}
+to{box-shadow:0 0 60px #f1c40f;}
+}
+
+/* ===== SCORE DISPLAY ===== */
+
+.score-board{
+position:absolute;
+top:20px;
+right:30px;
+font-weight:bold;
+font-size:18px;
+background:rgba(0,0,0,0.4);
+padding:10px 15px;
+border-radius:8px;
+border:1px solid rgba(255,255,255,0.2);
+}
+
+/* ===== CONTAINER ===== */
+
+.container{
+text-align:center;
+width:90%;
+max-width:900px;
+z-index:10;
+}
+
+.title{
+font-family:'Cinzel',serif;
+font-size:38px;
+margin-bottom:15px;
+}
+
+.subtitle{
+opacity:0.8;
+margin-bottom:30px;
+}
+
+button{
+padding:10px 25px;
+background:#f39c12;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-weight:bold;
+margin-top:15px;
+}
+
+button:hover{
+background:#e67e22;
+}
+
+input{
+padding:10px;
+width:250px;
+border-radius:5px;
+border:none;
+margin-top:10px;
+}
+
+.option{
+padding:12px;
+margin:8px auto;
+width:80%;
+border-radius:8px;
+background:rgba(255,255,255,0.08);
+cursor:pointer;
+transition:0.3s;
+}
+
+.option:hover{
+background:rgba(255,255,255,0.2);
+}
+
+.correct{ background:#27ae60 !important; }
+.wrong{ background:#c0392b !important; }
+
+.timer{
+font-size:20px;
+margin-bottom:15px;
+color:#f1c40f;
+}
+
+.progress{
+margin-bottom:10px;
+opacity:0.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="scales"></div>
+<div class="score-board" id="scoreBoard">Score: 0</div>
+
+<div class="container" id="app"></div>
+
+<script>
+
+/* ===== QUIZ DATA (20 QUESTIONS SAME AS BEFORE) ===== */
+
+const quizData = [
+{q:"What responsibility does 'Pharaohs of the Soul' imply?",o:["Every human has the sovereign responsibility to maintain cosmic balance","Absolute power over environment","Literal kings reborn","Divine beings who cannot fail"],c:0},
+{q:"Which summit in 2026 focuses on water-secure future?",o:["Global Water Summit Madrid","World Water Summit Delhi","UN Water Conference 2026 on SDG6","International Energy Forum"],c:2},
+{q:"Final Call to Action?",o:["Collect seeds","Defeat serpent","Join quest for sustainable future","Win emerald"],c:2},
+{q:"ICJ on climate isolationism?",o:["Permits independence","Violates international law","Lawful choice","Only small islands"],c:1},
+{q:"Australia COP31 strategy?",o:["Withdraw","Lead with Pacific nations","Host Adelaide","Domestic focus only"],c:1},
+{q:"Sustained Judgment meaning?",o:["Recent actions only","Reset scales","Heart balanced against truth","Random tilt"],c:2},
+{q:"Implementation gap at WSDS?",o:["43% vs 2% cut gap","Water gap","Literacy gap","EV gap"],c:0},
+{q:"WSDS 2026 theme?",o:["Green Growth","Transformations: Vision, Voices, Values","Resilient Cities","Trade Neutrality"],c:1},
+{q:"Negative Confessions effect?",o:["Magic","Trick gods","Physical lighten","Removing burden of chaos"],c:3},
+{q:"Corporate hurdle?",o:["Net zero at scale","Awards","Decorative ESG","Office electricity"],c:0},
+{q:"Conflict resolution criterion?",o:["Speed","Optimization","Individual performance","Systemic thinking"],c:3},
+{q:"Small Island States demand?",o:["Fossil exports","Cultural recognition","Climate finance guarantee","Hosting rights"],c:2},
+{q:"Ignoring oily clouds failure?",o:["Chanting","Observation & Awareness","Strength","Planning"],c:1},
+{q:"Priority technologies?",o:["Coal","Fusion","Green Hydrogen & Carbon Capture","Vertical farming"],c:2},
+{q:"Mirage trade-off?",o:["Ethical foresight","Immediate wealth","Obedience","Conquest"],c:0},
+{q:"Why Scribe essential?",o:["Draw boat","Fight Apophis","Moral accountability","Calculate emerald"],c:2},
+{q:"Glowing amulet meaning?",o:["Pure Ma’at in life","Energy source","Magic powers","Victory mark"],c:0},
+{q:"Blue Carbon ecosystem?",o:["Mangroves & seagrasses","Glaciers","Sea vents","Lakes"],c:0},
+{q:"Barque from cave?",o:["End journey","Escape","Hide","Rebirth into light"],c:3},
+{q:"Feather heavier because?",o:["Hidden guilt","Unfair gods","Physical ritual","Absorbs memories"],c:0}
+];
+
+let current=0;
+let score=0;
+let teamName="";
+let timer;
+let timeLeft=15;
+
+/* ===== FUNCTIONS ===== */
+
+function updateScore(){
+document.getElementById("scoreBoard").innerText="Score: "+score;
+}
+
+function showWelcome(){
+document.getElementById("app").innerHTML=`
+<div class="title">SUSTAINOVATE 2026</div>
+<div class="subtitle">Round 2: Trial of Ma’at – The Sustainability Quest</div>
+<button onclick="enterTeam()">Begin the Trial</button>
+`;
+}
+
+function enterTeam(){
+document.getElementById("app").innerHTML=`
+<div class="title">Enter Your Team Name</div>
+<input type="text" id="teamInput" placeholder="Team Name">
+<br>
+<button onclick="startQuiz()">Enter the Duat</button>
+`;
+}
+
+function startQuiz(){
+teamName=document.getElementById("teamInput").value || "Unknown Team";
+loadQuestion();
+}
+
+function loadQuestion(){
+clearInterval(timer);
+timeLeft=15;
+
+let q=quizData[current];
+
+document.getElementById("app").innerHTML=`
+<div class="progress">Team: ${teamName}</div>
+<div class="progress">Trial ${current+1} of ${quizData.length}</div>
+<div class="timer">Time Left: <span id="time">${timeLeft}</span>s</div>
+<h3>${q.q}</h3>
+<div id="options"></div>
+`;
+
+let optionsHTML="";
+q.o.forEach((opt,i)=>{
+optionsHTML+=`<div class="option" onclick="selectOption(${i})">${opt}</div>`;
+});
+document.getElementById("options").innerHTML=optionsHTML;
+
+startTimer();
+}
+
+function startTimer(){
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("time").innerText=timeLeft;
+if(timeLeft<=0){
+clearInterval(timer);
+nextQuestion();
+}
+},1000);
+}
+
+function selectOption(i){
+clearInterval(timer);
+let options=document.querySelectorAll(".option");
+
+options.forEach(o=>o.style.pointerEvents="none");
+
+if(i===quizData[current].c){
+options[i].classList.add("correct");
+score+=10;
+updateScore();
+}else{
+options[i].classList.add("wrong");
+options[quizData[current].c].classList.add("correct");
+}
+
+setTimeout(nextQuestion,1200);
+}
+
+function nextQuestion(){
+current++;
+if(current<quizData.length){
+loadQuestion();
+}else{
+showResult();
+}
+}
+
+function showResult(){
+document.getElementById("app").innerHTML=`
+<div class="title">Final Judgment</div>
+<h2>${teamName}</h2>
+<h3>Total Score: ${score}</h3>
+<p>The Scales of Ma’at Have Spoken.</p>
+`;
+}
+
+updateScore();
+showWelcome();
+
+</script>
+
+</body>
+</html>
